@@ -15,6 +15,99 @@ public class App {
     private static final DateTimeFormatter DATA = DateTimeFormatter
             .ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
+    static void mostrarMenu() {
+        System.out.println("XAVi — Xulambs Agência de Viagens");
+        System.out.println("1 - Cadastrar cliente");
+        System.out.println("2 - Gerar rotas");
+        System.out.println("3 - Cadastrar voo");
+        System.out.println("4 - Procurar voos");
+        System.out.println("5 - Criar bilhete");
+        System.out.println("6 - Comprar bilhete");
+        System.out.println("0 - Sair");
+    }
+
+    static void gerarRotas() {
+        if (!rotas.isEmpty()) {
+            System.out.println(rotas.size() + " rotas já disponíveis.");
+            return;
+        }
+        for (Cidade origem : Cidade.values()) {
+            for (Cidade destino : Cidade.values()) {
+                if (origem != destino) {
+                    rotas.add(new Rota(origem, destino));
+                }
+            }
+        }
+        System.out.println(rotas.size() + " rotas geradas.");
+    }
+
+    static void procurarVoos() {
+        if (voos.isEmpty()) {
+            System.out.println("Nenhum voo cadastrado.");
+            return;
+        }
+        Cidade origem = escolherCidade("Origem: ");
+        Cidade destino = escolherCidade("Destino: ");
+        if (origem == null || destino == null || origem == destino) {
+            System.out.println("Origem e destino inválidos.");
+            return;
+        }
+        System.out.print("Data (dd/MM/aaaa): ");
+        LocalDate data;
+        try {
+            data = LocalDate.parse(entrada.nextLine().trim(), DATA);
+        } catch (DateTimeParseException e) {
+            System.out.println("Data inválida. Use dd/MM/aaaa.");
+            return;
+        }
+        System.out.println("Voos diretos:");
+        int diretos = 0;
+        for (Voo voo : voos) {
+            if (voo.getOrigem() == origem && voo.getDestino() == destino
+                    && voo.getData().equals(data) && voo.temVaga()) {
+                System.out.println(voo);
+                diretos++;
+            }
+        }
+        if (diretos == 0) {
+            System.out.println("Nenhum voo direto.");
+        }
+        System.out.println("Com conexão:");
+        int conexoes = 0;
+        for (Voo primeiro : voos) {
+            if (primeiro.getOrigem() != origem || !primeiro.getData().equals(data) || !primeiro.temVaga()) {
+                continue;
+            }
+            for (Voo segundo : voos) {
+                if (segundo.temVaga() && primeiro.podeSerSeguidoPor(segundo) && segundo.getDestino() == destino) {
+                    System.out.println(primeiro.getCodigo() + " e depois " + segundo.getCodigo()
+                            + " em " + segundo.getData().format(DATA));
+                    conexoes++;
+                }
+            }
+        }
+        if (conexoes == 0) {
+            System.out.println("Nenhuma conexão.");
+        }
+    }
+
+    private static Cidade escolherCidade(String prompt) {
+        Cidade[] cidades = Cidade.values();
+        for (int i = 0; i < cidades.length; i++) {
+            System.out.println((i + 1) + " - " + cidades[i].getNome());
+        }
+        System.out.print(prompt);
+        try {
+            int indice = Integer.parseInt(entrada.nextLine().trim()) - 1;
+            if (indice < 0 || indice >= cidades.length) {
+                return null;
+            }
+            return cidades[indice];
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     static void cadastrarCliente() {
         try {
             System.out.print("Número de registro: ");
