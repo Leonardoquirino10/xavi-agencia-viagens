@@ -238,4 +238,41 @@ public class App {
             System.out.println("Compra recusada: " + e.getMessage());
         }
     }
+
+    static int lerNumero(String mensagem) {
+        try {
+            System.out.print(mensagem);
+            return Integer.parseInt(entrada.nextLine().trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Número inválido.");
+            return -1;
+        }
+    }
+
+    static void pausa() {
+        System.out.print("Digite <ENTER> para continuar");
+        if (entrada.hasNextLine()) {
+            entrada.nextLine();
+        }
+    }
+
+    // O grupo escreve o public static void main e chama este método.
+    void main() {
+        int opcao;
+        do {
+            mostrarMenu();
+            opcao = lerNumero("Digite sua opção: ");
+            switch (opcao) {
+                case 1 -> cadastrarCliente();
+                case 2 -> gerarRotas();
+                case 3 -> cadastrarVoo();
+                case 4 -> procurarVoos();
+                case 5 -> criarBilhete();
+                case 6 -> comprarBilhete();
+                case 0 -> System.out.println("Encerrando!");
+                default -> System.out.println("Opção inválida");
+            }
+            pausa();
+        } while (opcao != 0);
+    }
 }
