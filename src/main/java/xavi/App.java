@@ -256,7 +256,11 @@ public class App {
         }
     }
 
-    // O grupo escreve o public static void main e chama este método.
+    public static void main(String[] args) {
+        App app = new App();
+        app.main();
+    }
+
     void main() {
         int opcao;
         do {
